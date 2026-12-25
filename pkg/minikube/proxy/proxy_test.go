@@ -189,6 +189,18 @@ func TestExcludeIP(t *testing.T) {
 	}
 }
 
+func TestExcludeIPWithSubstringCollision(t *testing.T) {
+	t.Setenv("NO_PROXY", "192.168.49.20")
+
+	if err := ExcludeIP("192.168.49.2"); err != nil {
+		t.Fatalf("ExcludeIP returned unexpected error: %v", err)
+	}
+
+	if got, want := os.Getenv("NO_PROXY"), "192.168.49.20,192.168.49.2"; got != want {
+		t.Fatalf("NO_PROXY after ExcludeIP = %q; want %q", got, want)
+	}
+}
+
 // fakeRoundTripperWrapper satisfies utilnet.RoundTripperWrapper for tests
 // that need to simulate the way client-go 0.36's *trackedTransport (or any
 // future wrapping layer) interposes between WrapTransport callers and the
